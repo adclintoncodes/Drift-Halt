@@ -1,0 +1,22 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: drifthalt-web
+    ports:
+      - "8080:80"
+
+  drifthalt:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: drifthalt-agent
+    pid: host
+    privileged: true
+    network_mode: host
+    volumes:
+      - /sys:/sys:ro
+      - /sys/kernel/btf:/sys/kernel/btf:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    command: ["--enforce=false"]
+    depends_on:
+      - web

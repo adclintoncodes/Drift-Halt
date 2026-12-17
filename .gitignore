@@ -1,0 +1,10 @@
+/bin/
+*.o
+!internal/bpf/probe_bpfel.o
+!internal/bpf/probe_bpfeb.o
+*.ll
+*.bc
+.idea/
+.vscode/
+*.test
+coverage.out
