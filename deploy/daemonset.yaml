@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: drifthalt
+  namespace: kube-system
+  labels:
+    app: drifthalt
+spec:
+  selector:
+    matchLabels:
+      app: drifthalt
+  template:
+    metadata:
+      labels:
+        app: drifthalt
+    spec:
+      hostPID: true
+      hostNetwork: false
+      containers:
+        - name: drifthalt
+          image: drifthalt:latest
+          imagePullPolicy: IfNotPresent
+          args:
+            - --enforce=false
+          securityContext:
+            privileged: true
+            capabilities:
+              add:
+                - SYS_ADMIN
+                - BPF
+                - PERFMON
+          volumeMounts:
+            - name: sys
+              mountPath: /sys
+              readOnly: true
+            - name: btf
+              mountPath: /sys/kernel/btf
+              readOnly: true
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+              readOnly: true
+            - name: containerd-sock
+              mountPath: /run/containerd/containerd.sock
+              readOnly: true
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+      volumes:
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: btf
+          hostPath:
+            path: /sys/kernel/btf
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket
+        - name: containerd-sock
+          hostPath:
+            path: /run/containerd/containerd.sock
+            type: Socket
+      tolerations:
+        - operator: Exists
